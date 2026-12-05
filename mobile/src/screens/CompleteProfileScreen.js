@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import { DetailHeader } from "../design/Kit";
+import { createDetailStyles } from "../design/theme";
+import React, { useState } from "react";
 import {
   View,
   StyleSheet,
@@ -8,28 +10,28 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
-} from 'react-native';
-import { Text, Button, Icon } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import axios from 'axios';
-import { GEMINI_CONFIG } from '../config/api';
-import { useProfile } from '../context/ProfileContext';
+} from "react-native";
+import { Text, Button, Icon } from "react-native-elements";
+import { SafeAreaView } from "react-native-safe-area-context";
+import axios from "axios";
+import { GEMINI_CONFIG } from "../config/api";
+import { useProfile } from "../context/ProfileContext";
 
 const CompleteProfileScreen = ({ navigation }) => {
   const { updateProfile } = useProfile();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
-    age: '',
-    weight: '',
-    height: '',
-    gender: '',
-    bloodPressure: '',
-    existingConditions: '',
-    medications: '',
-    allergies: '',
-    lifestyle: '',
-    familyHistory: '',
-    customNotes: '',
+    age: "",
+    weight: "",
+    height: "",
+    gender: "",
+    bloodPressure: "",
+    existingConditions: "",
+    medications: "",
+    allergies: "",
+    lifestyle: "",
+    familyHistory: "",
+    customNotes: "",
   });
 
   const calculateBMI = () => {
@@ -66,24 +68,28 @@ Please structure the response clearly with sections and bullet points.`;
       const response = await axios.post(
         `${GEMINI_CONFIG.API_URL}?key=${GEMINI_CONFIG.API_KEY}`,
         {
-          contents: [{
-            parts: [{
-              text: prompt
-            }]
-          }],
+          contents: [
+            {
+              parts: [
+                {
+                  text: prompt,
+                },
+              ],
+            },
+          ],
           generationConfig: {
             temperature: 0.7,
             maxOutputTokens: 1000,
-          }
-        }
+          },
+        },
       );
 
       if (response.data?.candidates?.[0]?.content?.parts?.[0]?.text) {
         return response.data.candidates[0].content.parts[0].text;
       }
-      throw new Error('Failed to get a valid response');
+      throw new Error("Failed to get a valid response");
     } catch (error) {
-      console.error('Error getting health summary:', error);
+      console.error("Error getting health summary:", error);
       throw error;
     }
   };
@@ -96,25 +102,27 @@ Please structure the response clearly with sections and bullet points.`;
         bmi: calculateBMI(),
         healthSummary,
       };
-      
+
       // Update the global profile context
       updateProfile(profileData);
-      
+
       // Navigate to HealthMetrics screen
-      navigation.navigate('HealthMetrics');
+      navigation.navigate("HealthMetrics");
     } catch (error) {
       Alert.alert(
-        'Error',
-        'Failed to process your health data. Please try again.',
-        [{ text: 'OK' }]
+        "Error",
+        "Failed to process your health data. Please try again.",
+        [{ text: "OK" }],
       );
     }
   };
 
   const renderStep1 = () => (
     <View style={styles.stepContainer}>
-      <Text h4 style={styles.stepTitle}>Basic Information</Text>
-      
+      <Text h4 style={styles.stepTitle}>
+        Basic Information
+      </Text>
+
       <View style={styles.inputContainer}>
         <Text style={styles.label}>Age</Text>
         <TextInput
@@ -169,14 +177,18 @@ Please structure the response clearly with sections and bullet points.`;
 
   const renderStep2 = () => (
     <View style={styles.stepContainer}>
-      <Text h4 style={styles.stepTitle}>Health Information</Text>
+      <Text h4 style={styles.stepTitle}>
+        Health Information
+      </Text>
 
       <View style={styles.inputContainer}>
         <Text style={styles.label}>Blood Pressure (e.g., 120/80)</Text>
         <TextInput
           style={styles.input}
           value={formData.bloodPressure}
-          onChangeText={(text) => setFormData({ ...formData, bloodPressure: text })}
+          onChangeText={(text) =>
+            setFormData({ ...formData, bloodPressure: text })
+          }
           placeholder="Enter your blood pressure"
         />
       </View>
@@ -186,7 +198,9 @@ Please structure the response clearly with sections and bullet points.`;
         <TextInput
           style={[styles.input, styles.textArea]}
           value={formData.existingConditions}
-          onChangeText={(text) => setFormData({ ...formData, existingConditions: text })}
+          onChangeText={(text) =>
+            setFormData({ ...formData, existingConditions: text })
+          }
           placeholder="List any existing medical conditions"
           multiline
           numberOfLines={3}
@@ -198,7 +212,9 @@ Please structure the response clearly with sections and bullet points.`;
         <TextInput
           style={[styles.input, styles.textArea]}
           value={formData.medications}
-          onChangeText={(text) => setFormData({ ...formData, medications: text })}
+          onChangeText={(text) =>
+            setFormData({ ...formData, medications: text })
+          }
           placeholder="List any medications you're currently taking"
           multiline
           numberOfLines={3}
@@ -224,7 +240,9 @@ Please structure the response clearly with sections and bullet points.`;
 
   const renderStep3 = () => (
     <View style={styles.stepContainer}>
-      <Text h4 style={styles.stepTitle}>Additional Information</Text>
+      <Text h4 style={styles.stepTitle}>
+        Additional Information
+      </Text>
 
       <View style={styles.inputContainer}>
         <Text style={styles.label}>Allergies</Text>
@@ -255,7 +273,9 @@ Please structure the response clearly with sections and bullet points.`;
         <TextInput
           style={[styles.input, styles.textArea]}
           value={formData.familyHistory}
-          onChangeText={(text) => setFormData({ ...formData, familyHistory: text })}
+          onChangeText={(text) =>
+            setFormData({ ...formData, familyHistory: text })
+          }
           placeholder="Describe any relevant family medical history"
           multiline
           numberOfLines={3}
@@ -267,7 +287,9 @@ Please structure the response clearly with sections and bullet points.`;
         <TextInput
           style={[styles.input, styles.textArea]}
           value={formData.customNotes}
-          onChangeText={(text) => setFormData({ ...formData, customNotes: text })}
+          onChangeText={(text) =>
+            setFormData({ ...formData, customNotes: text })
+          }
           placeholder="Any additional health information you'd like to share"
           multiline
           numberOfLines={3}
@@ -294,16 +316,24 @@ Please structure the response clearly with sections and bullet points.`;
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.container}
       >
-        <ScrollView style={styles.scrollView}>
-          <View style={styles.header}>
-            <Text h3 style={styles.title}>Complete Your Profile</Text>
-            <Text style={styles.subtitle}>
-              Help us understand your health better to provide personalized recommendations
-            </Text>
-          </View>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={{
+            width: "100%",
+            maxWidth: 1040,
+            alignSelf: "center",
+            paddingBottom: 30,
+          }}
+        >
+          <DetailHeader
+            title="Complete Your Profile"
+            subtitle="Build a clearer picture of your health, one detail at a time."
+            icon="person-outline"
+            eyebrow="YOUR HEALTH PROFILE"
+          />
 
           <View style={styles.progressContainer}>
             <View style={styles.progressBar}>
@@ -329,57 +359,57 @@ Please structure the response clearly with sections and bullet points.`;
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createDetailStyles({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   scrollView: {
     flex: 1,
   },
   header: {
     padding: 20,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: "#F5F7F4",
     borderBottomWidth: 1,
-    borderBottomColor: '#e9ecef',
+    borderBottomColor: "#e9ecef",
   },
   title: {
-    color: '#27348B',
+    color: "#173E36",
     marginBottom: 10,
   },
   subtitle: {
-    color: '#6c757d',
+    color: "#74817B",
     fontSize: 16,
   },
   progressContainer: {
     padding: 20,
-    alignItems: 'center',
+    alignItems: "center",
   },
   progressBar: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 10,
   },
   progressDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#dee2e6',
+    backgroundColor: "#dee2e6",
     marginHorizontal: 5,
   },
   progressDotActive: {
-    backgroundColor: '#27348B',
+    backgroundColor: "#173E36",
   },
   progressText: {
-    color: '#6c757d',
+    color: "#74817B",
     fontSize: 14,
   },
   stepContainer: {
     padding: 20,
   },
   stepTitle: {
-    color: '#27348B',
+    color: "#173E36",
     marginBottom: 20,
   },
   inputContainer: {
@@ -387,35 +417,35 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    color: '#495057',
+    color: "#495057",
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ced4da',
+    borderColor: "#ced4da",
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#212529',
+    color: "#212529",
   },
   textArea: {
     height: 100,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
   },
   buttonContainer: {
     marginTop: 10,
   },
   button: {
-    backgroundColor: '#27348B',
+    backgroundColor: "#173E36",
     borderRadius: 8,
     paddingVertical: 12,
   },
   backButton: {
-    backgroundColor: '#6c757d',
+    backgroundColor: "#74817B",
   },
   buttonRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginTop: 20,
   },
   halfButton: {
@@ -423,4 +453,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CompleteProfileScreen; 
+export default CompleteProfileScreen;

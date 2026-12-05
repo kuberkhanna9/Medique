@@ -1,31 +1,49 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput, Dimensions } from 'react-native';
-import { Text, Icon, Card, Button } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
-import { WebView } from 'react-native-webview';
+import { DetailHeader, Action, EmptyState, Glyph } from "../design/Kit";
+import { createDetailStyles } from "../design/theme";
+import React, { useState } from "react";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Modal,
+  TextInput,
+  Dimensions,
+} from "react-native";
+import { Text, Icon, Card, Button } from "react-native-elements";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "react-native";
+import * as DocumentPicker from "expo-document-picker";
+import { WebView } from "react-native-webview";
 
-const { height } = Dimensions.get('window');
+const { height } = Dimensions.get("window");
 
-const MedicalRecordsScreen = () => {
+const MedicalRecordsScreen = ({ navigation }) => {
   const [records, setRecords] = useState([]);
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [pdfToAdd, setPdfToAdd] = useState(null);
-  const [descInput, setDescInput] = useState('');
+  const [descInput, setDescInput] = useState("");
   const [viewModalVisible, setViewModalVisible] = useState(false);
   const [pdfToView, setPdfToView] = useState(null);
 
+  const handleSummarizeRecord = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: "application/pdf",
+      copyToCacheDirectory: true,
+    });
+    if (!result.canceled)
+      navigation.navigate("PdfSummary", { pdfUri: result.assets[0].uri });
+  };
   const handleAddRecord = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: 'application/pdf',
+        type: "application/pdf",
         copyToCacheDirectory: true,
       });
       if (result.canceled) return;
       const file = result.assets[0];
       setPdfToAdd(file);
-      setDescInput('');
+      setDescInput("");
       setAddModalVisible(true);
     } catch (err) {
       // Optionally handle error
@@ -34,7 +52,7 @@ const MedicalRecordsScreen = () => {
 
   const handleSaveRecord = () => {
     if (!pdfToAdd) return;
-    setRecords(prev => [
+    setRecords((prev) => [
       ...prev,
       {
         id: Date.now().toString(),
@@ -46,7 +64,7 @@ const MedicalRecordsScreen = () => {
     ]);
     setAddModalVisible(false);
     setPdfToAdd(null);
-    setDescInput('');
+    setDescInput("");
   };
 
   const handleViewPDF = (record) => {
@@ -56,16 +74,40 @@ const MedicalRecordsScreen = () => {
 
   return (
     <>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: '#2089dc' }} />
-      <View style={{ flex: 1, backgroundColor: '#fff' }}>
-        <StatusBar backgroundColor="#2089dc" barStyle="light-content" />
-        <View style={styles.headerModern}>
-          <Text style={styles.headerTitleModern}>Medical Records</Text>
-          <Text style={styles.headerSubtitleModern}>View and manage your medical history</Text>
-        </View>
+      <SafeAreaView edges={["top"]} style={{ backgroundColor: "#F5F7F4" }} />
+      <View style={{ flex: 1, backgroundColor: "#F5F7F4" }}>
+        <StatusBar backgroundColor="#24765F" barStyle="light-content" />
+        <DetailHeader
+          title="Medical records"
+          subtitle="Your health story. Thoughtfully kept together."
+          icon="description"
+          action={
+            <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
+              <Action
+                secondary
+                onPress={handleSummarizeRecord}
+                icon="auto-awesome"
+              >
+                Summarize a document
+              </Action>
+              <Action onPress={handleAddRecord} icon="add">
+                Upload a record
+              </Action>
+            </View>
+          }
+        />
         <ScrollView contentContainerStyle={{ padding: 18 }}>
           {records.length === 0 ? (
-            <Text style={styles.emptyText}>No medical records uploaded yet.</Text>
+            <EmptyState
+              icon="description"
+              title="Your health story starts here"
+              description="Keep medical reports, test results, and important documents together in your personal library."
+              action={
+                <Action onPress={handleAddRecord} icon="file-upload">
+                  Upload your first record
+                </Action>
+              }
+            />
           ) : (
             records.map((record) => (
               <Card containerStyle={styles.card} key={record.id}>
@@ -76,7 +118,15 @@ const MedicalRecordsScreen = () => {
                 ) : null}
                 <Button
                   title="View PDF"
-                  icon={<Icon name="picture-as-pdf" type="material" color="#fff" size={20} containerStyle={{ marginRight: 8 }} />}
+                  icon={
+                    <Icon
+                      name="picture-as-pdf"
+                      type="material"
+                      color="#fff"
+                      size={20}
+                      containerStyle={{ marginRight: 8 }}
+                    />
+                  }
                   buttonStyle={styles.viewButton}
                   onPress={() => handleViewPDF(record)}
                 />
@@ -84,9 +134,7 @@ const MedicalRecordsScreen = () => {
             ))
           )}
         </ScrollView>
-        <TouchableOpacity style={styles.fab} onPress={handleAddRecord}>
-          <Icon name="add" type="material" color="#fff" size={32} />
-        </TouchableOpacity>
+        <View />
         {/* Add Description Modal */}
         <Modal
           visible={addModalVisible}
@@ -104,18 +152,24 @@ const MedicalRecordsScreen = () => {
                 onChangeText={setDescInput}
                 multiline
               />
-              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 20 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "flex-end",
+                  marginTop: 20,
+                }}
+              >
                 <Button
                   title="Cancel"
                   type="outline"
                   onPress={() => setAddModalVisible(false)}
-                  buttonStyle={{ marginRight: 10, borderColor: '#2089dc' }}
-                  titleStyle={{ color: '#2089dc' }}
+                  buttonStyle={{ marginRight: 10, borderColor: "#24765F" }}
+                  titleStyle={{ color: "#24765F" }}
                 />
                 <Button
                   title="Save"
                   onPress={handleSaveRecord}
-                  buttonStyle={{ backgroundColor: '#2089dc' }}
+                  buttonStyle={{ backgroundColor: "#24765F" }}
                 />
               </View>
             </View>
@@ -128,7 +182,7 @@ const MedicalRecordsScreen = () => {
           transparent={false}
           onRequestClose={() => setViewModalVisible(false)}
         >
-          <View style={{ flex: 1, backgroundColor: '#000' }}>
+          <View style={{ flex: 1, backgroundColor: "#000" }}>
             <View style={styles.pdfHeader}>
               <TouchableOpacity onPress={() => setViewModalVisible(false)}>
                 <Icon name="close" type="material" color="#fff" size={32} />
@@ -150,73 +204,73 @@ const MedicalRecordsScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createDetailStyles({
   headerModern: {
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
     paddingTop: 32,
     paddingBottom: 24,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     marginBottom: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerTitleModern: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: "#fff",
+    fontWeight: "bold",
     fontSize: 28,
     marginBottom: 4,
-    textAlign: 'center',
+    textAlign: "center",
   },
   headerSubtitleModern: {
-    color: '#eaf0fb',
+    color: "#EEF3E8",
     fontSize: 15,
-    textAlign: 'center',
+    textAlign: "center",
   },
   card: {
     borderRadius: 18,
     padding: 18,
     marginBottom: 18,
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
   },
   cardTitle: {
-    fontWeight: 'bold',
+    fontWeight: "bold",
     fontSize: 18,
-    color: '#27348B',
+    color: "#173E36",
     marginBottom: 4,
   },
   cardDate: {
-    color: '#607D8B',
+    color: "#74817B",
     fontSize: 14,
     marginBottom: 8,
   },
   cardDesc: {
-    color: '#333',
+    color: "#333",
     fontSize: 15,
     marginBottom: 10,
   },
   emptyText: {
-    color: '#888',
+    color: "#888",
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 40,
   },
   fab: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 30,
     right: 30,
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
     borderRadius: 30,
     width: 60,
     height: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -224,55 +278,55 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   addModalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderRadius: 18,
     padding: 24,
-    width: '85%',
+    width: "85%",
     maxWidth: 400,
     elevation: 6,
   },
   modalTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2089dc',
+    fontWeight: "bold",
+    color: "#24765F",
     marginBottom: 16,
-    textAlign: 'center',
+    textAlign: "center",
   },
   descInput: {
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: "#e0e0e0",
     borderRadius: 12,
     padding: 12,
     minHeight: 60,
     fontSize: 16,
-    backgroundColor: '#f8f9fa',
-    textAlignVertical: 'top',
+    backgroundColor: "#F5F7F4",
+    textAlignVertical: "top",
   },
   viewButton: {
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
     borderRadius: 10,
     marginTop: 10,
   },
   pdfHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#2089dc',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#24765F",
     paddingTop: 40,
     paddingBottom: 16,
     paddingHorizontal: 16,
   },
   pdfTitle: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: "#fff",
+    fontWeight: "bold",
     fontSize: 18,
     marginLeft: 16,
     flex: 1,
   },
 });
 
-export default MedicalRecordsScreen; 
+export default MedicalRecordsScreen;

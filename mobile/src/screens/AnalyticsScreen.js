@@ -1,7 +1,8 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Text } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { createDetailStyles } from "../design/theme";
+import React from "react";
+import { View, StyleSheet } from "react-native";
+import { Text } from "react-native-elements";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const AnalyticsScreen = () => {
   return (
@@ -14,21 +15,21 @@ const AnalyticsScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createDetailStyles({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   content: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
   },
   subText: {
-    color: '#86939e',
+    color: "#819087",
     marginTop: 10,
   },
 });
 
-export default AnalyticsScreen; 
+export default AnalyticsScreen;

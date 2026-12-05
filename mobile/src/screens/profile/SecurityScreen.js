@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import { DetailHeader } from "../../design/Kit";
+import { createDetailStyles } from "../../design/theme";
+import React, { useState } from "react";
 import {
   View,
   StyleSheet,
   ScrollView,
   Alert,
   TouchableOpacity,
-} from 'react-native';
-import { Text, Switch, ListItem, Icon, Button } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { Text, Switch, ListItem, Icon, Button } from "react-native-elements";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const SecurityScreen = ({ navigation }) => {
   const [settings, setSettings] = useState({
@@ -18,108 +20,116 @@ const SecurityScreen = ({ navigation }) => {
   });
 
   const [showChangePassword, setShowChangePassword] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleToggle = (key) => {
-    setSettings(prev => ({
+    setSettings((prev) => ({
       ...prev,
-      [key]: !prev[key]
+      [key]: !prev[key],
     }));
   };
 
   const handleChangePassword = () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert("Error", "Please fill in all fields");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      Alert.alert('Error', 'New passwords do not match');
+      Alert.alert("Error", "New passwords do not match");
       return;
     }
 
     // TODO: Implement actual password change logic
-    Alert.alert('Success', 'Password changed successfully');
+    Alert.alert("Success", "Password changed successfully");
     setShowChangePassword(false);
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView>
-        <View style={styles.header}>
-          <Text h4>Security Settings</Text>
-          <Text style={styles.subtitle}>Manage your account security</Text>
-        </View>
+        <DetailHeader
+          title="Security Settings"
+          subtitle="A little confidence in how your account is set up."
+          icon="shield"
+          eyebrow="ACCOUNT & PREFERENCES"
+        />
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Authentication</Text>
-          
+
           <ListItem containerStyle={styles.listItem}>
-            <Icon name="security" type="material" color="#2089dc" />
+            <Icon name="security" type="material" color="#24765F" />
             <ListItem.Content>
               <ListItem.Title>Two-Factor Authentication</ListItem.Title>
-              <ListItem.Subtitle>Add an extra layer of security</ListItem.Subtitle>
+              <ListItem.Subtitle>
+                Add an extra layer of security
+              </ListItem.Subtitle>
             </ListItem.Content>
             <Switch
               value={settings.twoFactorAuth}
-              onValueChange={() => handleToggle('twoFactorAuth')}
+              onValueChange={() => handleToggle("twoFactorAuth")}
             />
           </ListItem>
 
           <ListItem containerStyle={styles.listItem}>
-            <Icon name="fingerprint" type="material" color="#2089dc" />
+            <Icon name="fingerprint" type="material" color="#24765F" />
             <ListItem.Content>
               <ListItem.Title>Biometric Authentication</ListItem.Title>
               <ListItem.Subtitle>Use fingerprint or face ID</ListItem.Subtitle>
             </ListItem.Content>
             <Switch
               value={settings.biometricAuth}
-              onValueChange={() => handleToggle('biometricAuth')}
+              onValueChange={() => handleToggle("biometricAuth")}
             />
           </ListItem>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Notifications</Text>
-          
+
           <ListItem containerStyle={styles.listItem}>
-            <Icon name="email" type="material" color="#2089dc" />
+            <Icon name="email" type="material" color="#24765F" />
             <ListItem.Content>
               <ListItem.Title>Email Notifications</ListItem.Title>
-              <ListItem.Subtitle>Get notified about security updates</ListItem.Subtitle>
+              <ListItem.Subtitle>
+                Get notified about security updates
+              </ListItem.Subtitle>
             </ListItem.Content>
             <Switch
               value={settings.emailNotifications}
-              onValueChange={() => handleToggle('emailNotifications')}
+              onValueChange={() => handleToggle("emailNotifications")}
             />
           </ListItem>
 
           <ListItem containerStyle={styles.listItem}>
-            <Icon name="notifications" type="material" color="#2089dc" />
+            <Icon name="notifications" type="material" color="#24765F" />
             <ListItem.Content>
               <ListItem.Title>Login Alerts</ListItem.Title>
-              <ListItem.Subtitle>Get notified about new logins</ListItem.Subtitle>
+              <ListItem.Subtitle>
+                Get notified about new logins
+              </ListItem.Subtitle>
             </ListItem.Content>
             <Switch
               value={settings.loginAlerts}
-              onValueChange={() => handleToggle('loginAlerts')}
+              onValueChange={() => handleToggle("loginAlerts")}
             />
           </ListItem>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Password</Text>
-          
+
           <TouchableOpacity
             style={styles.changePasswordButton}
             onPress={() => setShowChangePassword(true)}
           >
-            <Icon name="lock" type="material" color="#2089dc" />
+            <Icon name="lock" type="material" color="#24765F" />
             <Text style={styles.changePasswordText}>Change Password</Text>
           </TouchableOpacity>
         </View>
@@ -127,30 +137,40 @@ const SecurityScreen = ({ navigation }) => {
         {showChangePassword && (
           <View style={styles.passwordModal}>
             <View style={styles.modalContent}>
-              <Text h4 style={styles.modalTitle}>Change Password</Text>
-              
+              <Text h4 style={styles.modalTitle}>
+                Change Password
+              </Text>
+
               <Input
                 placeholder="Current Password"
                 value={currentPassword}
                 onChangeText={setCurrentPassword}
                 secureTextEntry
-                leftIcon={{ type: 'material', name: 'lock', color: '#86939e' }}
+                leftIcon={{ type: "material", name: "lock", color: "#819087" }}
               />
-              
+
               <Input
                 placeholder="New Password"
                 value={newPassword}
                 onChangeText={setNewPassword}
                 secureTextEntry
-                leftIcon={{ type: 'material', name: 'lock-outline', color: '#86939e' }}
+                leftIcon={{
+                  type: "material",
+                  name: "lock-outline",
+                  color: "#819087",
+                }}
               />
-              
+
               <Input
                 placeholder="Confirm New Password"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry
-                leftIcon={{ type: 'material', name: 'lock-outline', color: '#86939e' }}
+                leftIcon={{
+                  type: "material",
+                  name: "lock-outline",
+                  color: "#819087",
+                }}
               />
 
               <View style={styles.modalButtons}>
@@ -174,18 +194,18 @@ const SecurityScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createDetailStyles({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   header: {
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: "#f0f0f0",
   },
   subtitle: {
-    color: '#86939e',
+    color: "#819087",
     marginTop: 5,
   },
   section: {
@@ -193,7 +213,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginLeft: 20,
     marginBottom: 10,
   },
@@ -201,52 +221,52 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
   },
   changePasswordButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     padding: 20,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#f0f0f0',
+    borderColor: "#f0f0f0",
   },
   changePasswordText: {
     marginLeft: 10,
     fontSize: 16,
-    color: '#2089dc',
+    color: "#24765F",
   },
   passwordModal: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 20,
     borderRadius: 10,
-    width: '90%',
+    width: "90%",
   },
   modalTitle: {
     marginBottom: 20,
-    textAlign: 'center',
+    textAlign: "center",
   },
   modalButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginTop: 20,
   },
   modalButton: {
-    width: '48%',
+    width: "48%",
   },
   cancelButton: {
-    borderColor: '#2089dc',
+    borderColor: "#24765F",
   },
   saveButton: {
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
   },
 });
 
-export default SecurityScreen; 
+export default SecurityScreen;

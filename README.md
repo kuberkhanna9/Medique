@@ -37,13 +37,15 @@ MedBee is a comprehensive healthcare management platform that leverages artifici
 
 2. Install dependencies:
    ```bash
-   npm install
+   npm --prefix mobile ci
    ```
 
 3. Start the development server:
    ```bash
    npm start
    ```
+
+See [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) for browser setup, optional API configuration, and current limitations.
 
 ## 📁 Project Structure
 

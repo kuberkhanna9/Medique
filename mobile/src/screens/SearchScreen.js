@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { DetailHeader, Action, EmptyState, Glyph } from "../design/Kit";
+import { createDetailStyles } from "../design/theme";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   StyleSheet,
@@ -7,20 +9,19 @@ import {
   ScrollView,
   Alert,
   Platform,
-} from 'react-native';
-import { Text, Icon, ListItem, Button } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import * as Location from 'expo-location';
-import axios from 'axios';
+} from "react-native";
+import { Text, Icon, ListItem, Button } from "react-native-elements";
+import { SafeAreaView } from "react-native-safe-area-context";
+import MapView, { Marker, PROVIDER_GOOGLE } from "../components/MapView";
+import * as Location from "expo-location";
+import axios from "axios";
 
-import { GOOGLE_MAPS_CONFIG } from '../config/api';
-
-import { GOOGLE_MAPS_API_KEY } from '../config/keys';
-
+import { GOOGLE_MAPS_CONFIG } from "../config/api";
 
 const SearchScreen = ({ route, navigation }) => {
-  const [searchQuery, setSearchQuery] = useState(route.params?.searchQuery || '');
+  const [searchQuery, setSearchQuery] = useState(
+    route.params?.searchQuery || "",
+  );
   const [region, setRegion] = useState({
     latitude: 24.7136,
     longitude: 46.6753,
@@ -41,8 +42,11 @@ const SearchScreen = ({ route, navigation }) => {
   useEffect(() => {
     (async () => {
       let { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert('Permission Denied', 'Location permission is required to find nearby doctors.');
+      if (status !== "granted") {
+        Alert.alert(
+          "Permission Denied",
+          "Location permission is required to find nearby doctors.",
+        );
         return;
       }
       getCurrentLocation();
@@ -63,27 +67,29 @@ const SearchScreen = ({ route, navigation }) => {
       });
       searchNearbyDoctors(latitude, longitude);
     } catch (error) {
-      console.log('Error getting location:', error);
-      Alert.alert('Error', 'Unable to get your location. Please check your location settings.');
+      console.log("Error getting location:", error);
+      Alert.alert(
+        "Error",
+        "Unable to get your location. Please check your location settings.",
+      );
     }
   };
 
   const searchNearbyDoctors = async (latitude, longitude) => {
+    if (!GOOGLE_MAPS_CONFIG.API_KEY) return;
     try {
       setLoading(true);
       const response = await axios.get(
-
-        `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=5000&type=doctor&keyword=doctor&key=${GOOGLE_MAPS_CONFIG.API_KEY}`
-
-        `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=5000&type=doctor&keyword=doctor&key=${GOOGLE_MAPS_API_KEY}`
-
+        `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=5000&type=doctor&keyword=doctor&key=${GOOGLE_MAPS_CONFIG.API_KEY}`,
       );
 
       if (response.data.results) {
         const formattedDoctors = response.data.results.map((place, index) => ({
           id: place.place_id,
           name: place.name,
-          specialty: place.types.includes('doctor') ? 'General Physician' : 'Healthcare Provider',
+          specialty: place.types.includes("doctor")
+            ? "General Physician"
+            : "Healthcare Provider",
           rating: place.rating || 0,
           location: {
             latitude: place.geometry.location.lat,
@@ -96,8 +102,11 @@ const SearchScreen = ({ route, navigation }) => {
         setDoctors(formattedDoctors);
       }
     } catch (error) {
-      console.log('Error searching doctors:', error);
-      Alert.alert('Error', 'Unable to search for doctors. Please try again later.');
+      console.log("Error searching doctors:", error);
+      Alert.alert(
+        "Error",
+        "Unable to search for doctors. Please try again later.",
+      );
     } finally {
       setLoading(false);
     }
@@ -105,22 +114,20 @@ const SearchScreen = ({ route, navigation }) => {
 
   const handleSearch = async (text) => {
     setSearchQuery(text);
-    if (text.length > 2) {
+    if (text.length > 2 && GOOGLE_MAPS_CONFIG.API_KEY) {
       try {
         setLoading(true);
         const response = await axios.get(
-
-          `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${text}+doctor&location=${region.latitude},${region.longitude}&radius=5000&key=${GOOGLE_MAPS_CONFIG.API_KEY}`
-
-          `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${text}+doctor&location=${region.latitude},${region.longitude}&radius=5000&key=${GOOGLE_MAPS_API_KEY}`
-
+          `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${text}+doctor&location=${region.latitude},${region.longitude}&radius=5000&key=${GOOGLE_MAPS_CONFIG.API_KEY}`,
         );
 
         if (response.data.results) {
           const formattedDoctors = response.data.results.map((place) => ({
             id: place.place_id,
             name: place.name,
-            specialty: place.types.includes('doctor') ? 'General Physician' : 'Healthcare Provider',
+            specialty: place.types.includes("doctor")
+              ? "General Physician"
+              : "Healthcare Provider",
             rating: place.rating || 0,
             location: {
               latitude: place.geometry.location.lat,
@@ -133,8 +140,11 @@ const SearchScreen = ({ route, navigation }) => {
           setDoctors(formattedDoctors);
         }
       } catch (error) {
-        console.log('Error searching:', error);
-        Alert.alert('Error', 'Unable to perform search. Please try again later.');
+        console.log("Error searching:", error);
+        Alert.alert(
+          "Error",
+          "Unable to perform search. Please try again later.",
+        );
       } finally {
         setLoading(false);
       }
@@ -152,7 +162,7 @@ const SearchScreen = ({ route, navigation }) => {
   };
 
   const handleCallDoctor = (phoneNumber) => {
-    Alert.alert('Call Doctor', 'This feature will be implemented soon.');
+    Alert.alert("Call Doctor", "This feature will be implemented soon.");
   };
 
   const renderDoctorItem = (doctor, index) => (
@@ -161,7 +171,7 @@ const SearchScreen = ({ route, navigation }) => {
       onPress={() => handleDoctorPress(doctor)}
     >
       <ListItem containerStyle={styles.doctorItem}>
-        <Icon name="person" type="material" color="#2089dc" />
+        <Icon name="person" type="material" color="#24765F" />
         <ListItem.Content>
           <ListItem.Title style={styles.doctorName}>
             {doctor.name}
@@ -174,14 +184,19 @@ const SearchScreen = ({ route, navigation }) => {
             <Icon name="star" type="material" color="#FFD700" size={16} />
             <Text style={styles.rating}>{doctor.rating}</Text>
             {doctor.openNow !== undefined && (
-              <Text style={[styles.openStatus, { color: doctor.openNow ? '#4CAF50' : '#F44336' }]}>
-                {doctor.openNow ? 'Open Now' : 'Closed'}
+              <Text
+                style={[
+                  styles.openStatus,
+                  { color: doctor.openNow ? "#4CAF50" : "#F44336" },
+                ]}
+              >
+                {doctor.openNow ? "Open Now" : "Closed"}
               </Text>
             )}
           </View>
         </ListItem.Content>
         <Button
-          icon={<Icon name="phone" type="material" color="#2089dc" />}
+          icon={<Icon name="phone" type="material" color="#24765F" />}
           type="clear"
           onPress={() => handleCallDoctor(doctor.phone)}
         />
@@ -190,24 +205,28 @@ const SearchScreen = ({ route, navigation }) => {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <View style={styles.container}>
         {/* Modern Blue Header */}
-        <View style={styles.headerModern}>
-          <Text style={styles.headerTitleModern}>Find Doctors</Text>
-          <Text style={styles.headerSubtitleModern}>Search for healthcare providers near you</Text>
-        </View>
+        <DetailHeader
+          title="Find your care connection"
+          subtitle="A thoughtful starting point for finding the right healthcare provider."
+          icon="travel-explore"
+        />
 
         <View style={styles.searchContainer}>
-          <Icon name="search" type="material" color="#86939e" />
+          <Icon name="search" type="material" color="#819087" />
           <TextInput
             style={styles.searchInput}
             placeholder="Search doctors, specialties, or locations"
             value={searchQuery}
             onChangeText={handleSearch}
           />
-          <TouchableOpacity onPress={getCurrentLocation} style={styles.locationButton}>
-            <Icon name="my-location" type="material" color="#2089dc" />
+          <TouchableOpacity
+            onPress={getCurrentLocation}
+            style={styles.locationButton}
+          >
+            <Icon name="my-location" type="material" color="#24765F" />
           </TouchableOpacity>
         </View>
 
@@ -231,24 +250,35 @@ const SearchScreen = ({ route, navigation }) => {
                 description={doctor.specialty}
                 onPress={() => handleDoctorPress(doctor)}
               >
-                <Icon 
-                  name="local-hospital" 
-                  type="material" 
-                  color="#2089dc" 
-                  size={24} 
+                <Icon
+                  name="local-hospital"
+                  type="material"
+                  color="#24765F"
+                  size={24}
                 />
               </Marker>
             ))}
           </MapView>
         </View>
 
-        <ScrollView 
+        <ScrollView
           style={styles.doctorsList}
           contentContainerStyle={styles.doctorsListContent}
           keyboardShouldPersistTaps="handled"
-          removeClippedSubviews={Platform.OS === 'android'}
+          removeClippedSubviews={Platform.OS === "android"}
           keyboardDismissMode="on-drag"
         >
+          {doctors.length === 0 && (
+            <EmptyState
+              icon="travel-explore"
+              title="Good care starts with a connection"
+              description={
+                GOOGLE_MAPS_CONFIG.API_KEY
+                  ? "Search for a specialty or healthcare provider to explore your options."
+                  : "Provider search is not connected in this demo yet. You can still explore the rest of your health workspace."
+              }
+            />
+          )}
           {doctors.map((doctor, index) => renderDoctorItem(doctor, index))}
         </ScrollView>
       </View>
@@ -256,36 +286,36 @@ const SearchScreen = ({ route, navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createDetailStyles({
   safeArea: {
     flex: 1,
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
   },
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   headerModern: {
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
     paddingTop: 20,
     paddingBottom: 20,
     paddingHorizontal: 20,
   },
   headerTitleModern: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: "bold",
+    color: "#fff",
   },
   headerSubtitleModern: {
     fontSize: 16,
-    color: '#fff',
+    color: "#fff",
     opacity: 0.9,
     marginTop: 4,
   },
   searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#f8f8f8',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f8f8f8",
     margin: 16,
     padding: 12,
     borderRadius: 12,
@@ -302,7 +332,7 @@ const styles = StyleSheet.create({
     height: 200,
     margin: 16,
     borderRadius: 12,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   map: {
     flex: 1,
@@ -315,10 +345,10 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   doctorItem: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderRadius: 12,
     marginBottom: 12,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -326,33 +356,33 @@ const styles = StyleSheet.create({
   },
   doctorName: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#2c3e50',
+    fontWeight: "bold",
+    color: "#173E36",
   },
   doctorSpecialty: {
     fontSize: 14,
-    color: '#7f8c8d',
+    color: "#7f8c8d",
     marginTop: 2,
   },
   address: {
     fontSize: 14,
-    color: '#95a5a6',
+    color: "#95a5a6",
     marginTop: 4,
   },
   ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: 8,
   },
   rating: {
     marginLeft: 4,
     marginRight: 8,
-    color: '#2c3e50',
+    color: "#173E36",
   },
   openStatus: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: "500",
   },
 });
 
-export default SearchScreen; 
+export default SearchScreen;

@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import { DetailHeader, Action, EmptyState, Glyph } from "../design/Kit";
+import { createDetailStyles } from "../design/theme";
+import React, { useEffect, useState } from "react";
 import {
   View,
   StyleSheet,
@@ -11,22 +13,22 @@ import {
   Animated,
   KeyboardAvoidingView,
   Platform,
-} from 'react-native';
-import { Text, Icon, Card } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'react-native';
-import * as FileSystem from 'expo-file-system';
-import axios from 'axios';
-import { GEMINI_CONFIG } from '../config/api';
-import * as mime from 'react-native-mime-types';
+} from "react-native";
+import { Text, Icon, Card } from "react-native-elements";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "react-native";
+import * as FileSystem from "expo-file-system";
+import axios from "axios";
+import { GEMINI_CONFIG, PDF_EXTRACT_URL } from "../config/api";
+import * as mime from "react-native-mime-types";
 
 const PdfSummaryScreen = ({ route, navigation }) => {
   const { pdfUri } = route.params;
   const [loading, setLoading] = useState(true);
-  const [summary, setSummary] = useState('');
-  const [error, setError] = useState('');
-  const [pdfText, setPdfText] = useState('');
-  const [chatInput, setChatInput] = useState('');
+  const [summary, setSummary] = useState("");
+  const [error, setError] = useState("");
+  const [pdfText, setPdfText] = useState("");
+  const [chatInput, setChatInput] = useState("");
   const [chatHistory, setChatHistory] = useState([]);
   const [chatLoading, setChatLoading] = useState(false);
 
@@ -39,19 +41,19 @@ const PdfSummaryScreen = ({ route, navigation }) => {
       // Read the PDF file info
       const fileUri = pdfUri;
       const fileInfo = await FileSystem.getInfoAsync(fileUri);
-      const fileType = mime.lookup(fileUri) || 'application/pdf';
+      const fileType = mime.lookup(fileUri) || "application/pdf";
 
       const formData = new FormData();
-      formData.append('pdf', {
+      formData.append("pdf", {
         uri: fileUri,
-        name: 'document.pdf',
+        name: "document.pdf",
         type: fileType,
       });
 
       // Replace with your backend URL
-      const backendUrl = 'http://192.168.1.3:4000/extract-text';
+      const backendUrl = PDF_EXTRACT_URL;
       const response = await axios.post(backendUrl, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       const extractedText = response.data.text;
@@ -61,35 +63,43 @@ const PdfSummaryScreen = ({ route, navigation }) => {
       const geminiResponse = await axios.post(
         `${GEMINI_CONFIG.API_URL}?key=${GEMINI_CONFIG.API_KEY}`,
         {
-          contents: [{
-            parts: [{
-              text: `Summarize the following content by extracting only the main points and essential information. Do NOT include any document overview, metadata, or technical details. Use proper bullet points (•) for lists, not stars (*) or dashes (-). Format the summary with clear sections, bullet points where appropriate, and highlight any important terms or numbers.\n\n${extractedText}`
-            }]
-          }],
+          contents: [
+            {
+              parts: [
+                {
+                  text: `Summarize the following content by extracting only the main points and essential information. Do NOT include any document overview, metadata, or technical details. Use proper bullet points (•) for lists, not stars (*) or dashes (-). Format the summary with clear sections, bullet points where appropriate, and highlight any important terms or numbers.\n\n${extractedText}`,
+                },
+              ],
+            },
+          ],
           generationConfig: {
             temperature: 0.3,
             topK: 40,
             topP: 0.95,
             maxOutputTokens: 1024,
-          }
-        }
+          },
+        },
       );
-      if (!geminiResponse.data.candidates || !geminiResponse.data.candidates[0]) {
-        throw new Error('No response from Gemini API');
+      if (
+        !geminiResponse.data.candidates ||
+        !geminiResponse.data.candidates[0]
+      ) {
+        throw new Error("No response from Gemini API");
       }
-      const summaryText = geminiResponse.data.candidates[0].content.parts[0].text;
+      const summaryText =
+        geminiResponse.data.candidates[0].content.parts[0].text;
       setSummary(summaryText);
       setLoading(false);
     } catch (error) {
-      console.error('Error processing PDF:', error);
-      setError('Failed to process PDF. Please try again.');
+      console.error("Error processing PDF:", error);
+      setError("Failed to process PDF. Please try again.");
       setLoading(false);
     }
   };
 
   const handleSendChat = async () => {
     if (!chatInput.trim()) return;
-    const userMessage = { sender: 'user', text: chatInput };
+    const userMessage = { sender: "user", text: chatInput };
     setChatHistory((prev) => [...prev, userMessage]);
     setChatLoading(true);
     try {
@@ -103,28 +113,31 @@ const PdfSummaryScreen = ({ route, navigation }) => {
             topK: 40,
             topP: 0.95,
             maxOutputTokens: 512,
-          }
-        }
+          },
+        },
       );
-      let answer = 'No answer.';
+      let answer = "No answer.";
       if (response.data.candidates && response.data.candidates[0]) {
         answer = response.data.candidates[0].content.parts[0].text;
       }
-      setChatHistory((prev) => [...prev, { sender: 'ai', text: answer }]);
+      setChatHistory((prev) => [...prev, { sender: "ai", text: answer }]);
     } catch (err) {
-      setChatHistory((prev) => [...prev, { sender: 'ai', text: 'Sorry, I could not process your question.' }]);
+      setChatHistory((prev) => [
+        ...prev,
+        { sender: "ai", text: "Sorry, I could not process your question." },
+      ]);
     }
-    setChatInput('');
+    setChatInput("");
     setChatLoading(false);
   };
 
   const renderFormattedText = (text) => {
     // Split text into paragraphs
-    const paragraphs = text.split('\n\n');
-    
+    const paragraphs = text.split("\n\n");
+
     return paragraphs.map((paragraph, index) => {
       // Check if paragraph is a bullet point
-      if (paragraph.trim().startsWith('•')) {
+      if (paragraph.trim().startsWith("•")) {
         return (
           <View key={index} style={styles.bulletPoint}>
             <Text style={styles.bulletText}>
@@ -133,11 +146,11 @@ const PdfSummaryScreen = ({ route, navigation }) => {
           </View>
         );
       }
-      
+
       // Check if paragraph contains a URL
       const urlRegex = /(https?:\/\/[^\s]+)/g;
       const parts = paragraph.split(urlRegex);
-      
+
       if (parts.length > 1) {
         return (
           <View key={index} style={styles.paragraph}>
@@ -162,7 +175,7 @@ const PdfSummaryScreen = ({ route, navigation }) => {
           </View>
         );
       }
-      
+
       // Regular paragraph
       return (
         <View key={index} style={styles.paragraph}>
@@ -178,7 +191,7 @@ const PdfSummaryScreen = ({ route, navigation }) => {
     // Handle bold text (**text**)
     const boldRegex = /\*\*(.*?)\*\*/g;
     const parts = text.split(boldRegex);
-    
+
     return parts.map((part, index) => {
       if (index % 2 === 1) {
         // This is the text between **
@@ -194,23 +207,36 @@ const PdfSummaryScreen = ({ route, navigation }) => {
 
   return (
     <>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: '#2089dc' }} />
-      <View style={{ flex: 1, backgroundColor: '#f8f9fa' }}>
-        <StatusBar backgroundColor="#2089dc" barStyle="light-content" />
-        <View style={styles.headerModern}>
-          <Text style={styles.headerTitleModern}>Document Summary</Text>
-          <Text style={styles.headerSubtitleModern}>AI-generated summary of your uploaded document</Text>
-        </View>
+      <SafeAreaView edges={["top"]} style={{ backgroundColor: "#F5F7F4" }} />
+      <View style={{ flex: 1, backgroundColor: "#F5F7F4" }}>
+        <StatusBar backgroundColor="#24765F" barStyle="light-content" />
+        <DetailHeader
+          title="Your document, a little clearer"
+          subtitle="The essential information from your health document, in focus."
+          icon="auto-awesome"
+          eyebrow="DOCUMENT INSIGHTS"
+        />
         <ScrollView style={styles.content}>
           {loading ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#2089dc" />
+              <ActivityIndicator size="large" color="#24765F" />
               <Text style={styles.loadingText}>Analyzing document...</Text>
             </View>
           ) : error ? (
-            <View style={styles.errorContainer}>
-              <Icon name="error" type="material" color="#ff4444" size={48} />
-              <Text style={styles.errorText}>{error}</Text>
+            <View style={{ padding: 20 }}>
+              <EmptyState
+                icon="description"
+                title="A little more time for this document"
+                description="We couldn’t create a summary right now. You can return to your library or choose another document."
+                action={
+                  <Action
+                    onPress={() => navigation.navigate("MedicalRecords")}
+                    icon="arrow-back"
+                  >
+                    Back to your records
+                  </Action>
+                }
+              />
             </View>
           ) : (
             <Card containerStyle={styles.summaryCard}>
@@ -224,60 +250,73 @@ const PdfSummaryScreen = ({ route, navigation }) => {
           {chatHistory.length > 0 && (
             <View style={styles.chatHistoryContainer}>
               {chatHistory.map((msg, idx) => (
-                <View key={idx} style={msg.sender === 'user' ? styles.userMsg : styles.aiMsg}>
-                  <Text style={msg.sender === 'user' ? styles.userMsgText : styles.aiMsgText}>{msg.text}</Text>
+                <View
+                  key={idx}
+                  style={msg.sender === "user" ? styles.userMsg : styles.aiMsg}
+                >
+                  <Text
+                    style={
+                      msg.sender === "user"
+                        ? styles.userMsgText
+                        : styles.aiMsgText
+                    }
+                  >
+                    {msg.text}
+                  </Text>
                 </View>
               ))}
             </View>
           )}
         </ScrollView>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 20 : 20}
-        >
-        {/* Chat input box */}
-        <View style={styles.inputContainer}>
-          <TextInput
-            style={styles.chatInput}
-            placeholder="Ask a question about the document..."
-            value={chatInput}
-            onChangeText={setChatInput}
-            editable={!chatLoading}
-            onSubmitEditing={handleSendChat}
-            returnKeyType="send"
-          />
-          <TouchableOpacity
-            style={styles.sendButton}
-            onPress={handleSendChat}
-            disabled={chatLoading || !chatInput.trim()}
+        {!error && !loading && (
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 20}
           >
-            {chatLoading ? (
-              <ActivityIndicator size="small" color="#2089dc" />
-            ) : (
-              <Icon name="send" type="material" color="#2089dc" size={24} />
-            )}
-          </TouchableOpacity>
-        </View>
-        </KeyboardAvoidingView>
+            {/* Chat input box */}
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.chatInput}
+                placeholder="Ask a question about the document..."
+                value={chatInput}
+                onChangeText={setChatInput}
+                editable={!chatLoading}
+                onSubmitEditing={handleSendChat}
+                returnKeyType="send"
+              />
+              <TouchableOpacity
+                style={styles.sendButton}
+                onPress={handleSendChat}
+                disabled={chatLoading || !chatInput.trim()}
+              >
+                {chatLoading ? (
+                  <ActivityIndicator size="small" color="#24765F" />
+                ) : (
+                  <Icon name="send" type="material" color="#fff" size={24} />
+                )}
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
+        )}
       </View>
     </>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = createDetailStyles({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: "#F5F7F4",
   },
   header: {
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
     padding: 16,
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
@@ -286,8 +325,8 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   headerText: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: "#fff",
+    fontWeight: "bold",
     flex: 1,
   },
   content: {
@@ -296,40 +335,40 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
   },
   loadingText: {
     marginTop: 10,
     fontSize: 16,
-    color: '#666',
+    color: "#666",
   },
   errorContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
   },
   errorText: {
     marginTop: 10,
     fontSize: 16,
-    color: '#ff4444',
-    textAlign: 'center',
+    color: "#ff4444",
+    textAlign: "center",
   },
   summaryCard: {
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
   },
   cardTitle: {
     fontSize: 20,
-    color: '#2089dc',
+    color: "#24765F",
     marginBottom: 16,
   },
   summaryContent: {
@@ -341,52 +380,52 @@ const styles = StyleSheet.create({
   paragraphText: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#333',
+    color: "#333",
   },
   bulletPoint: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: 8,
     paddingLeft: 8,
   },
   bulletText: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#333',
+    color: "#333",
     flex: 1,
   },
   link: {
-    color: '#2089dc',
-    textDecorationLine: 'underline',
+    color: "#24765F",
+    textDecorationLine: "underline",
   },
   boldText: {
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   headerModern: {
-    backgroundColor: '#2089dc',
+    backgroundColor: "#24765F",
     paddingTop: 32,
     paddingBottom: 24,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     marginBottom: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
   },
   headerTitleModern: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: "#fff",
+    fontWeight: "bold",
     fontSize: 28,
     marginBottom: 4,
-    textAlign: 'center',
+    textAlign: "center",
   },
   headerSubtitleModern: {
-    color: '#eaf0fb',
+    color: "#EEF3E8",
     fontSize: 15,
-    textAlign: 'center',
+    textAlign: "center",
   },
   backButtonOverlay: {
-    position: 'absolute',
+    position: "absolute",
     left: 8,
     top: 32,
     zIndex: 2,
@@ -397,47 +436,47 @@ const styles = StyleSheet.create({
     marginBottom: 80,
   },
   userMsg: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#e3f2fd',
+    alignSelf: "flex-end",
+    backgroundColor: "#E7F0E3",
     borderRadius: 12,
     padding: 10,
     marginBottom: 8,
-    maxWidth: '80%',
+    maxWidth: "80%",
   },
   aiMsg: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#f1f8e9',
+    alignSelf: "flex-start",
+    backgroundColor: "#f1f8e9",
     borderRadius: 12,
     padding: 10,
     marginBottom: 8,
-    maxWidth: '80%',
+    maxWidth: "80%",
   },
   userMsgText: {
-    color: '#2089dc',
+    color: "#24765F",
     fontSize: 15,
   },
   aiMsgText: {
-    color: '#388e3c',
+    color: "#388e3c",
     fontSize: 15,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     padding: 20,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
-    backgroundColor: '#fff',
+    borderTopColor: "#e0e0e0",
+    backgroundColor: "#fff",
     marginBottom: 30,
     marginHorizontal: 10,
   },
   chatInput: {
     flex: 1,
     height: 50,
-    borderColor: '#e0e0e0',
+    borderColor: "#e0e0e0",
     borderWidth: 1,
     borderRadius: 20,
     paddingHorizontal: 16,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: "#F5F7F4",
     marginRight: 10,
     fontSize: 15,
   },
@@ -446,4 +485,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PdfSummaryScreen; 
+export default PdfSummaryScreen;

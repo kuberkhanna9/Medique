@@ -1,305 +1,254 @@
-import React, { useState } from 'react';
+import React from "react";
+import { View, Text, Pressable } from "react-native";
 import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  Animated,
-  Platform,
-} from 'react-native';
-import { Text, ListItem, Icon, Button } from 'react-native-elements';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-
-const ProfileScreen = ({ navigation }) => {
-  const [user, setUser] = useState({
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    phone: '+1 234 567 8900',
-    location: 'New York, USA',
-  });
-
-  const [scaleValue] = useState(new Animated.Value(1));
-
-  const handleEditProfile = () => {
-    navigation.navigate('PersonalInfo');
-  };
-
-  const handleLogout = () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Logout',
-          onPress: () => navigation.navigate('Login'),
-          style: 'destructive',
-        },
-      ]
-    );
-  };
-
-  const handlePressIn = () => {
-    Animated.spring(scaleValue, {
-      toValue: 0.95,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const handlePressOut = () => {
-    Animated.spring(scaleValue, {
-      toValue: 1,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const menuItems = [
-    {
-      title: 'Personal Information',
-      icon: 'person-outline',
-      onPress: () => navigation.navigate('PersonalInfo'),
-      color: '#4A90E2',
-    },
-    {
-      title: 'Notifications',
-      icon: 'notifications-outline',
-      onPress: () => navigation.navigate('Notifications'),
-      color: '#FFB347',
-    },
-    {
-      title: 'Help & Support',
-      icon: 'help-circle-outline',
-      onPress: () => Alert.alert('Help & Support', 'Get assistance'),
-      color: '#9370DB',
-    },
-  ];
-
+  Page,
+  Surface,
+  Glyph,
+  SectionTitle,
+  Action,
+  Badge,
+  useCompact,
+} from "../design/Kit";
+import { colors as c, font } from "../design/theme";
+const settings = [
+  [
+    "Personal information",
+    "The everyday details that make up your profile.",
+    "person-outline",
+    "PersonalInfo",
+  ],
+  [
+    "Notifications",
+    "Make room for the reminders that matter.",
+    "notifications-none",
+    "Notifications",
+  ],
+  [
+    "Security",
+    "Manage passwords and account preferences.",
+    "shield",
+    "Security",
+  ],
+  [
+    "Privacy",
+    "Your choices, thoughtfully kept together.",
+    "lock-outline",
+    "Privacy",
+  ],
+];
+export default function ProfileScreen({ navigation }) {
+  const compact = useCompact();
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView bounces={false}>
-        <LinearGradient
-          colors={['#4A90E2', '#50C878']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.headerGradient}
-        >
-          <View style={styles.header}>
-            <Text h4 style={styles.name}>{user.name}</Text>
-            <Text style={styles.email}>{user.email}</Text>
-            <Button
-              title="Edit Profile"
-              type="outline"
-              onPress={handleEditProfile}
-              containerStyle={styles.editButton}
-              buttonStyle={styles.editButtonStyle}
-              titleStyle={styles.editButtonText}
-              icon={{
-                name: 'edit',
-                type: 'material',
-                size: 15,
-                color: '#fff',
+    <Page
+      eyebrow="MAKE YOURSELF AT HOME"
+      title="Your personal space"
+      subtitle="A few details and preferences. A workspace that feels like you."
+    >
+      <View style={{ flexDirection: compact ? "column" : "row", gap: 24 }}>
+        <View style={{ flex: 1, gap: 22 }}>
+          <Surface
+            style={{ alignItems: "center", paddingVertical: 38, gap: 12 }}
+          >
+            <View
+              style={{
+                width: 90,
+                height: 90,
+                borderRadius: 30,
+                backgroundColor: "#E6EEDB",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 6,
               }}
-              iconRight
-            />
-          </View>
-        </LinearGradient>
-
-        <View style={styles.infoContainer}>
-          <View style={styles.infoCard}>
-            <ListItem containerStyle={styles.infoItem}>
-              <Icon name="phone" type="material" color="#4A90E2" />
-              <ListItem.Content>
-                <ListItem.Title style={styles.infoTitle}>Phone</ListItem.Title>
-                <ListItem.Subtitle>{user.phone}</ListItem.Subtitle>
-              </ListItem.Content>
-            </ListItem>
-
-            <ListItem containerStyle={[styles.infoItem, { borderBottomWidth: 0 }]}>
-              <Icon name="location-on" type="material" color="#50C878" />
-              <ListItem.Content>
-                <ListItem.Title style={styles.infoTitle}>Location</ListItem.Title>
-                <ListItem.Subtitle>{user.location}</ListItem.Subtitle>
-              </ListItem.Content>
-            </ListItem>
-          </View>
-        </View>
-
-        <View style={styles.menuContainer}>
-          {menuItems.map((item, index) => (
-            <Animated.View
-              key={index}
-              style={[
-                styles.menuItemContainer,
-                { transform: [{ scale: scaleValue }] }
-              ]}
             >
-              <TouchableOpacity
-                onPress={item.onPress}
-                onPressIn={handlePressIn}
-                onPressOut={handlePressOut}
-                style={styles.menuItemTouchable}
+              <Text
+                style={{
+                  fontFamily: font,
+                  color: c.green,
+                  fontSize: 32,
+                  fontWeight: "500",
+                }}
               >
-                <View style={[styles.menuIconContainer, { backgroundColor: item.color + '20' }]}>
-                  <Icon
-                    name={item.icon}
-                    type="ionicon"
-                    color={item.color}
-                    size={24}
-                  />
+                JD
+              </Text>
+            </View>
+            <Text
+              style={{
+                fontFamily: font,
+                fontSize: 25,
+                color: c.ink,
+                fontWeight: "600",
+                letterSpacing: -0.7,
+              }}
+            >
+              John Doe
+            </Text>
+            <Text style={{ fontFamily: font, fontSize: 13, color: c.muted }}>
+              john.doe@example.com
+            </Text>
+            <Badge>Personal workspace</Badge>
+            <Action
+              secondary
+              onPress={() => navigation.navigate("PersonalInfo")}
+              icon="edit"
+              style={{ marginTop: 14 }}
+            >
+              Edit profile
+            </Action>
+            <View
+              style={{
+                width: "100%",
+                borderTopWidth: 1,
+                borderColor: c.border,
+                marginTop: 17,
+                paddingTop: 22,
+                gap: 18,
+              }}
+            >
+              {[
+                ["phone", "Phone", "+1 234 567 8900"],
+                ["place", "Location", "New York, USA"],
+              ].map(([icon, label, value]) => (
+                <View
+                  key={label}
+                  style={{
+                    flexDirection: "row",
+                    gap: 12,
+                    alignItems: "center",
+                  }}
+                >
+                  <Glyph name={icon} size={19} color="#8B9B8D" />
+                  <View style={{ gap: 5 }}>
+                    <Text
+                      style={{ fontFamily: font, color: c.muted, fontSize: 10 }}
+                    >
+                      {label.toUpperCase()}
+                    </Text>
+                    <Text
+                      style={{ fontFamily: font, color: c.ink, fontSize: 13 }}
+                    >
+                      {value}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={styles.menuTitle}>{item.title}</Text>
-                <Icon
-                  name="chevron-forward"
-                  type="ionicon"
-                  color="#86939e"
-                  size={20}
-                />
-              </TouchableOpacity>
-            </Animated.View>
-          ))}
+              ))}
+            </View>
+          </Surface>
+          <Surface style={{ backgroundColor: "#EAF0E1", gap: 10 }}>
+            <Glyph name="eco" />
+            <Text
+              style={{
+                fontFamily: font,
+                fontSize: 17,
+                color: c.ink,
+                fontWeight: "500",
+              }}
+            >
+              A space that grows with you.
+            </Text>
+            <Text
+              style={{
+                fontFamily: font,
+                fontSize: 12,
+                color: c.muted,
+                lineHeight: 21,
+              }}
+            >
+              Keep your details up to date as your health journey unfolds.
+            </Text>
+          </Surface>
         </View>
-
-        <TouchableOpacity
-          style={styles.logoutButton}
-          onPress={handleLogout}
-        >
-          <Icon name="log-out-outline" type="ionicon" color="#ff3b30" size={24} />
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
+        <View style={{ flex: 2, gap: 22 }}>
+          <Surface>
+            <SectionTitle
+              title="Account & preferences"
+              note="Set things up just the way you like."
+            />
+            {settings.map(([title, note, icon, screen], i) => (
+              <Pressable
+                key={title}
+                accessibilityRole="button"
+                onPress={() => navigation.navigate(screen)}
+                style={({ hovered }) => ({
+                  flexDirection: "row",
+                  gap: 16,
+                  alignItems: "center",
+                  paddingVertical: 23,
+                  borderTopWidth: 1,
+                  borderColor: c.border,
+                  backgroundColor: hovered ? "#F6F9F2" : "transparent",
+                })}
+              >
+                <Glyph
+                  name={icon}
+                  box
+                  tint={["#EAF0E3", "#F5EBD2", "#E7EEF2", "#F4E7E2"][i]}
+                />
+                <View style={{ flex: 1, gap: 6 }}>
+                  <Text
+                    style={{
+                      fontFamily: font,
+                      fontSize: 14,
+                      color: c.ink,
+                      fontWeight: "600",
+                    }}
+                  >
+                    {title}
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: font,
+                      fontSize: 12,
+                      color: c.muted,
+                      lineHeight: 20,
+                    }}
+                  >
+                    {note}
+                  </Text>
+                </View>
+                <Glyph name="chevron-right" size={20} color="#97A78F" />
+              </Pressable>
+            ))}
+          </Surface>
+          <Surface
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 14,
+            }}
+          >
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text
+                style={{
+                  fontFamily: font,
+                  color: c.ink,
+                  fontSize: 14,
+                  fontWeight: "600",
+                }}
+              >
+                See you again soon.
+              </Text>
+              <Text
+                style={{
+                  fontFamily: font,
+                  color: c.muted,
+                  fontSize: 12,
+                  lineHeight: 20,
+                }}
+              >
+                You can come back to your personal workspace anytime.
+              </Text>
+            </View>
+            <Action
+              secondary
+              onPress={() => navigation.navigate("Login")}
+              icon="logout"
+            >
+              Sign out
+            </Action>
+          </Surface>
+        </View>
+      </View>
+    </Page>
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8f9fa',
-  },
-  headerGradient: {
-    paddingTop: Platform.OS === 'ios' ? 20 : 60,
-  },
-  header: {
-    alignItems: 'center',
-    padding: 20,
-    paddingTop: 40,
-    paddingBottom: 40,
-  },
-  name: {
-    color: '#fff',
-    marginBottom: 10,
-    fontWeight: '700',
-    fontSize: 48,
-    fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-medium',
-    letterSpacing: 0.5,
-  },
-  email: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginBottom: 20,
-    fontSize: 16,
-  },
-  editButton: {
-    width: 150,
-  },
-  editButtonStyle: {
-    borderColor: '#fff',
-    borderWidth: 1.5,
-    borderRadius: 25,
-    paddingVertical: 8,
-  },
-  editButtonText: {
-    color: '#fff',
-    marginRight: 5,
-  },
-  infoContainer: {
-    marginTop: -20,
-    paddingHorizontal: 15,
-  },
-  infoCard: {
-    backgroundColor: '#fff',
-    borderRadius: 25,
-    overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
-  },
-  infoItem: {
-    paddingVertical: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    backgroundColor: '#fff',
-  },
-  infoTitle: {
-    color: '#86939e',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  menuContainer: {
-    marginTop: 20,
-    paddingHorizontal: 15,
-  },
-  menuItemContainer: {
-    marginBottom: 10,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
-  },
-  menuItemTouchable: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 15,
-  },
-  menuIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 15,
-  },
-  menuTitle: {
-    flex: 1,
-    fontSize: 16,
-    color: '#2c3e50',
-    fontWeight: '500',
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    marginTop: 10,
-    marginBottom: 40,
-  },
-  logoutText: {
-    color: '#ff3b30',
-    marginLeft: 10,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});
-
-export default ProfileScreen; 
+}
