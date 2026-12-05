@@ -45,7 +45,7 @@ const care = [
 ];
 const specialties = [
   ["General care", "medical-services"],
-  ["Dental", "dentistry"],
+  ["Dental", "healing"],
   ["Heart health", "favorite-border"],
   ["Mental wellbeing", "psychology"],
   ["Eye care", "visibility"],

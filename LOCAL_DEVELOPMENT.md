@@ -1,6 +1,29 @@
 # Run MedBee locally
 
-The main app is in `mobile/` (React Native with Expo SDK 53). `LandingPage/` and `AISales/` are separate static sites. The repository root has convenience scripts for the app and services.
+The main app is in `mobile/` (React Native with Expo SDK 58). `LandingPage/` and `AISales/` are separate static sites. The repository root has convenience scripts for the app and services.
+
+## iPhone with Expo Go
+
+Use Expo Go supporting SDK 58. Sign in to the same Expo account on the PC and iPhone. From this repository root:
+
+```powershell
+npm --prefix mobile ci
+npx --prefix mobile expo login
+npm run start:go
+```
+
+Connect both devices to the same Wi-Fi and scan Expo's QR code with the iPhone Camera app. Allow Expo Go access to your local network when prompted. Keep the development server running. The terminal must print `Using Expo Go`.
+
+If this PC has VPN or virtual network adapters, start from the `mobile` directory with the Wi-Fi IP explicitly selected:
+
+```powershell
+$env:REACT_NATIVE_PACKAGER_HOSTNAME = '<your-computer-Wi-Fi-IP>'
+npm run start:go
+```
+
+iPhone maps use Apple Maps in Expo Go. AI services still require the optional API configuration below. Any local backend URL used by your iPhone must use the PC's Wi-Fi address; `localhost` on an iPhone refers to the iPhone itself.
+
+The checked-in Android native project predates this SDK upgrade. It is not used by Expo Go; migrate or regenerate that project before making a standalone Android development build.
 
 ## Browser on this PC
 

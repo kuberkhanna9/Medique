@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Animated,
-  StatusBar,
 } from "react-native";
 import { Text, Input, Icon, Avatar } from "react-native-elements";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -212,8 +211,7 @@ const ChatScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      <StatusBar barStyle="light-content" backgroundColor="#24765F" />
+    <SafeAreaView style={styles.safeArea} edges={[]}>
       <View style={styles.container}>
         {/* Modern Header */}
         <DetailHeader

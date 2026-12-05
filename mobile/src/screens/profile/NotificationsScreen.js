@@ -84,7 +84,7 @@ const NotificationsScreen = () => {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={[]} style={styles.container}>
       <ScrollView>
         <DetailHeader
           title="Notification Settings"

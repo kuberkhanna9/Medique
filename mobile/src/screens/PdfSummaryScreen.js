@@ -16,8 +16,6 @@ import {
 } from "react-native";
 import { Text, Icon, Card } from "react-native-elements";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBar } from "react-native";
-import * as FileSystem from "expo-file-system";
 import axios from "axios";
 import { GEMINI_CONFIG, PDF_EXTRACT_URL } from "../config/api";
 import * as mime from "react-native-mime-types";
@@ -40,7 +38,6 @@ const PdfSummaryScreen = ({ route, navigation }) => {
     try {
       // Read the PDF file info
       const fileUri = pdfUri;
-      const fileInfo = await FileSystem.getInfoAsync(fileUri);
       const fileType = mime.lookup(fileUri) || "application/pdf";
 
       const formData = new FormData();
@@ -207,9 +204,8 @@ const PdfSummaryScreen = ({ route, navigation }) => {
 
   return (
     <>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: "#F5F7F4" }} />
+      <SafeAreaView edges={[]} style={{ backgroundColor: "#F5F7F4" }} />
       <View style={{ flex: 1, backgroundColor: "#F5F7F4" }}>
-        <StatusBar backgroundColor="#24765F" barStyle="light-content" />
         <DetailHeader
           title="Your document, a little clearer"
           subtitle="The essential information from your health document, in focus."

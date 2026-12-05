@@ -12,7 +12,6 @@ import {
 } from "react-native";
 import { Text, Icon, Card, Button } from "react-native-elements";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBar } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { WebView } from "react-native-webview";
 
@@ -74,9 +73,8 @@ const MedicalRecordsScreen = ({ navigation }) => {
 
   return (
     <>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: "#F5F7F4" }} />
+      <SafeAreaView edges={[]} style={{ backgroundColor: "#F5F7F4" }} />
       <View style={{ flex: 1, backgroundColor: "#F5F7F4" }}>
-        <StatusBar backgroundColor="#24765F" barStyle="light-content" />
         <DetailHeader
           title="Medical records"
           subtitle="Your health story. Thoughtfully kept together."

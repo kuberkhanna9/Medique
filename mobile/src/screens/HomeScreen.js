@@ -220,7 +220,7 @@ const HomeScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={[]} style={styles.container}>
       <Animated.View style={[styles.header, { opacity: fadeAnim }]}>
         <Text h4>Health Assistant</Text>
         <Text style={styles.subtitle}>Your AI health companion</Text>

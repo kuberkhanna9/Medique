@@ -1,3 +1,5 @@
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import React from "react";
 import {
   View,
@@ -34,11 +36,17 @@ export default function Workspace({
       : route;
   if (auth)
     return (
-      <View style={{ flex: 1, backgroundColor: c.canvas }}>{children}</View>
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.canvas }}>
+        <StatusBar style="dark" />
+        {children}
+      </SafeAreaView>
     );
   const nav = (key) => navigate(key);
   return (
-    <View style={{ flex: 1, flexDirection: "row", backgroundColor: c.canvas }}>
+    <SafeAreaView
+      style={{ flex: 1, flexDirection: "row", backgroundColor: c.canvas }}
+    >
+      <StatusBar style="dark" />
       {desktop && (
         <View style={s.sidebar}>
           <Brand />
@@ -261,7 +269,7 @@ export default function Workspace({
           </View>
         )}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 const s = StyleSheet.create({

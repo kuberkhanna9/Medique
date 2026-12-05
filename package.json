@@ -14,6 +14,7 @@
     "start": "npm --prefix mobile run web",
     "start:mobile": "npm --prefix mobile start",
     "start:api": "npm --prefix backend start",
-    "start:pdf": "node pdf-extract-backend/server.js"
+    "start:pdf": "node pdf-extract-backend/server.js",
+    "start:go": "npm --prefix mobile run start:go"
   }
 }

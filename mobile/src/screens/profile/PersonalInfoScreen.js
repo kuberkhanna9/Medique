@@ -80,7 +80,7 @@ const PersonalInfoScreen = ({ navigation }) => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={[]} style={styles.container}>
       {renderHeader()}
       <ScrollView style={styles.scrollView}>
         <View style={styles.formCard}>

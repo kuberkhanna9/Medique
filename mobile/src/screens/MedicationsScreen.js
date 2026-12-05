@@ -11,7 +11,6 @@ import {
 } from "react-native";
 import { Text, Icon, Card, Button } from "react-native-elements";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBar } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import axios from "axios";
 import { GEMINI_CONFIG, PDF_EXTRACT_URL } from "../config/api";
@@ -189,9 +188,8 @@ const MedicationsScreen = () => {
 
   return (
     <>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: "#F5F7F4" }} />
+      <SafeAreaView edges={[]} style={{ backgroundColor: "#F5F7F4" }} />
       <View style={{ flex: 1, backgroundColor: "#F5F7F4" }}>
-        <StatusBar backgroundColor="#24765F" barStyle="light-content" />
         <DetailHeader
           title={selectedFolder || "Your medication library"}
           subtitle="A little more order for your everyday care."

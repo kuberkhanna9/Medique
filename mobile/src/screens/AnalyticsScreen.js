@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const AnalyticsScreen = () => {
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={[]} style={styles.container}>
       <View style={styles.content}>
         <Text h4>Analytics</Text>
         <Text style={styles.subText}>Your analytics data will appear here</Text>

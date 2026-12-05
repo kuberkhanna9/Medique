@@ -51,7 +51,7 @@ const SecurityScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={[]} style={styles.container}>
       <ScrollView>
         <DetailHeader
           title="Security Settings"

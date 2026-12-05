@@ -89,7 +89,7 @@ const PrivacyScreen = () => {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={[]} style={styles.container}>
       <ScrollView>
         <DetailHeader
           title="Privacy Settings"

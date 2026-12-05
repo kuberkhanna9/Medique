@@ -205,7 +205,7 @@ const SearchScreen = ({ route, navigation }) => {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.safeArea} edges={[]}>
       <View style={styles.container}>
         {/* Modern Blue Header */}
         <DetailHeader
